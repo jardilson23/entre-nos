@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-entrenos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-entrenos_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-entrenos}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-entrenos} -d ${POSTGRES_DB:-entrenos}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-entrenos}:${POSTGRES_PASSWORD:-entrenos_dev}@db:5432/${POSTGRES_DB:-entrenos}
+      SECRET_KEY: ${SECRET_KEY:-troque-esta-chave-em-producao}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:8080}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+      EXPOSE_RESET_LINK: ${EXPOSE_RESET_LINK:-true}
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  pgdata:

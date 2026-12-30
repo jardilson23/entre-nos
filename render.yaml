@@ -1,0 +1,37 @@
+# Blueprint do Render (plano gratuito). O banco fica no Neon (veja docs/DEPLOY.md).
+# Após criar, preencha as variáveis marcadas com sync:false no painel do Render.
+services:
+  - type: web
+    name: entrenos-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: EXPOSE_RESET_LINK
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL        # connection string do Neon (conexão DIRETA, com sslmode=require)
+        sync: false
+      - key: FRONTEND_URL        # ex.: https://entrenos-web.onrender.com
+        sync: false
+      - key: CORS_ORIGINS        # o mesmo endereço do site, sem barra no final
+        sync: false
+
+  - type: web
+    name: entrenos-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL        # ex.: https://entrenos-api.onrender.com/api/v1
+        sync: false
