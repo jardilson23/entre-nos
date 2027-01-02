@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Bell, BookOpen, CalendarDays, CreditCard, FileBarChart, Home, LayoutGrid, LogOut, MessageCircle, PiggyBank, Receipt, Scale, Settings, Sparkles, Target, TrendingUp, Wallet, ClipboardCheck, Calculator } from "lucide-react";
+import { Bell, BookOpen, Heart, CalendarDays, CreditCard, FileBarChart, Home, LayoutGrid, LogOut, MessageCircle, PiggyBank, Receipt, Scale, Settings, Sparkles, Target, TrendingUp, Wallet, ClipboardCheck, Calculator } from "lucide-react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { api } from "../services/api";
@@ -33,7 +33,7 @@ const BOTTOM = [
 export function Logo({ light = false }: { light?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
-      <svg viewBox="0 0 64 64" className="h-8 w-8" aria-hidden><circle cx="25" cy="32" r="14" fill="#27856B" /><circle cx="39" cy="32" r="14" fill="#D3A45E" fillOpacity=".92" /></svg>
+      <Heart aria-hidden strokeWidth={1.75} className={`h-7 w-7 ${light ? "text-[#8fe0c4]" : "text-brand-600"}`} />
       <span className={`text-lg font-extrabold tracking-tight ${light ? "text-white" : "text-brand"}`}>Entre Nós</span>
     </div>
   );
@@ -48,12 +48,12 @@ export default function AppLayout() {
 
   return (
     <div className="min-h-full lg:grid lg:grid-cols-[272px_1fr]">
-      <aside className="hidden bg-brand text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col" aria-label="Navegação principal">
+      <aside className="hidden bg-gradient-to-b from-[#1b5b4a] via-brand to-[#0e3128] text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col" aria-label="Navegação principal">
         <div className="px-6 pb-4 pt-7"><Logo light /><p className="mt-1 text-xs text-white/60">Nossa vida. Nosso dinheiro.</p></div>
         <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-2">
           {NAV.map(({ to, label, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end}
-              className={({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${isActive ? "bg-white/12 text-white shadow-[inset_3px_0_0_#D3A45E]" : "text-white/70 hover:bg-white/8 hover:text-white"}`}>
+              className={({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${isActive ? "bg-white/[.13] text-white shadow-[inset_3px_0_0_#D3A45E]" : "text-white/70 hover:bg-white/[.07] hover:text-white"}`}>
               <Icon className="h-[18px] w-[18px]" /> {label}
             </NavLink>
           ))}
@@ -74,13 +74,18 @@ export default function AppLayout() {
             {unread > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 text-[11px] font-bold text-ink">{unread > 9 ? "9+" : unread}</span>}
           </NavLink>
         </header>
-        <main key={loc.pathname} className="rise mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 lg:px-10 lg:pb-12">
+        <main key={loc.pathname} className="mx-auto w-full max-w-6xl flex-1 px-4 pb-32 pt-6 lg:px-10 lg:pb-12">
           <Outlet />
         </main>
-        <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-ink/10 bg-white/95 backdrop-blur lg:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom)" }} aria-label="Navegação inferior">
+        <nav className="fixed inset-x-3 z-40 grid grid-cols-5 rounded-[22px] border border-white/70 bg-white/80 p-1.5 shadow-[0_18px_44px_-14px_rgba(23,44,38,.4)] backdrop-blur-xl lg:hidden" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }} aria-label="Navegação inferior">
           {BOTTOM.map(({ to, label, icon: Icon, end }) => (
-            <NavLink key={to} to={to} end={end} className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold ${isActive ? "text-brand" : "text-ink-soft"}`}>
-              <Icon className="h-5 w-5" /> {label}
+            <NavLink key={to} to={to} end={end} className="flex flex-col items-center gap-0.5 rounded-2xl py-2 text-[11px] font-semibold">
+              {({ isActive }) => (
+                <>
+                  <span className={`grid h-8 w-12 place-items-center rounded-full transition-colors ${isActive ? "bg-brand text-white" : "text-ink-soft"}`}><Icon className="h-[18px] w-[18px]" /></span>
+                  <span className={isActive ? "text-brand" : "text-ink-soft"}>{label}</span>
+                </>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -104,26 +109,28 @@ export function MorePage() {
   );
 }
 
-export function AuthLayout({ children, title, subtitle }: { children: React.ReactNode; title: string; subtitle?: string }) {
+/** Telas de entrada. Celular: foto no topo e painel escuro embaixo. Computador: foto à esquerda, painel à direita. */
+export function AuthLayout({ children, title, subtitle, tall = false }: { children: React.ReactNode; title: string; subtitle?: string; tall?: boolean }) {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
-      <div className="relative hidden overflow-hidden bg-brand p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <Logo light />
-        <div>
-          <div className="mb-8 flex" aria-hidden><span className="h-28 w-28 rounded-full bg-brand-600" /><span className="-ml-9 h-28 w-28 rounded-full bg-gold/90" /></div>
-          <h2 className="max-w-md text-4xl font-extrabold leading-tight tracking-tight">Nossa vida.<br />Nosso dinheiro.</h2>
-          <p className="mt-4 max-w-sm text-white/70">Cada um com a sua autonomia, os dois com o mesmo plano. Contas, metas e conversas financeiras em um só lugar.</p>
+    <div className="auth-dark relative isolate min-h-dvh overflow-x-hidden bg-[#0a2a22] lg:grid lg:grid-cols-[1.1fr_1fr]" style={{ ["--banner" as string]: tall ? "58dvh" : "32dvh" }}>
+      <div aria-hidden className="auth-photo absolute inset-x-0 top-0 -z-10 h-[var(--banner)] lg:hidden" />
+      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[var(--banner)] bg-gradient-to-b from-[#0a2a22]/0 via-[#0a2a22]/40 to-[#0a2a22] lg:hidden" />
+      <aside className="relative hidden overflow-hidden lg:block">
+        <div aria-hidden className="auth-photo absolute inset-0" />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#06201a]/90 via-[#06201a]/10 to-transparent" />
+        <div className="absolute inset-x-12 bottom-12 text-white">
+          <p className="max-w-md text-5xl font-extrabold leading-[1.05] tracking-tight">Nossa vida.<br />Nosso dinheiro.</p>
+          <p className="mt-4 max-w-sm text-lg text-white/80">Cada um com a sua autonomia, os dois com o mesmo plano.</p>
         </div>
-        <p className="text-xs text-white/50">Sem integração bancária: vocês registram, vocês decidem.</p>
-      </div>
-      <div className="flex items-center justify-center px-5 py-10">
-        <div className="w-full max-w-md">
-          <div className="mb-8 lg:hidden"><Logo /></div>
-          <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-          {subtitle && <p className="mb-6 mt-1 text-sm text-ink-soft">{subtitle}</p>}
-          {children}
+      </aside>
+      <main className="relative flex min-h-dvh flex-col justify-end px-5 pb-8 pt-[calc(var(--banner)-9.5rem)] lg:justify-center lg:px-16 lg:py-12">
+        <div className="mx-auto w-full max-w-md">
+          <Logo light />
+          <h1 className="mt-5 text-[28px] font-extrabold leading-tight tracking-tight lg:text-[32px]">{title}</h1>
+          {subtitle && <p className="mt-1.5 text-[15px] leading-snug text-white/75">{subtitle}</p>}
+          <div className="mt-5 rounded-3xl border border-white/15 bg-[#0a2a22]/60 p-5 backdrop-blur-xl lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">{children}</div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

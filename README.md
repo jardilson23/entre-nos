@@ -133,6 +133,8 @@ O banco local (Docker/PostgreSQL na sua máquina) é **só para desenvolvimento*
 ## 10. Limitações conhecidas da v1 (honestidade)
 
 - **Antes de publicar** (ver `docs/DEPLOY.md`): serviço de e-mail, exclusão de conta no app (exigida pelas lojas), política de privacidade e revisão de segurança.
+- O botão **Continuar com Google** é visual: avisa "em breve". O passo a passo para ligar está em `docs/GOOGLE_LOGIN.md`.
+- A foto das telas de entrada é `frontend/public/auth-bg.jpg` (pública, como todo arquivo do site). Para trocar, substitua o arquivo.
 - **Sem e-mail**: a recuperação de senha devolve o link na tela só em modo desenvolvimento (`EXPOSE_RESET_LINK=true`).
 - **Notificações** são geradas quando o app é aberto (painel/notificações), não por um agendador em segundo plano. Não há push/SMS/WhatsApp.
 - **Receitas avulsas com recorrência** guardam o campo, mas só os **salários recorrentes** geram lançamentos automáticos.

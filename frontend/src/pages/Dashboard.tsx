@@ -24,14 +24,17 @@ function Metric({ label, value, tone }: { label: string; value: string; tone?: "
 
 function SplitCircles({ members }: { members: Dashboard["division"]["members"] }) {
   const total = members.reduce((s, m) => s + num(m.share), 0);
-  const size = (m: Dashboard["division"]["members"][number]) => 56 + (total > 0 ? (num(m.share) / total) * 72 : 36);
+  const size = (m: Dashboard["division"]["members"][number]) => 84 + (total > 0 ? (num(m.share) / total) * 84 : 42);
   if (members.length < 2) return null;
   return (
-    <div className="flex items-center" aria-hidden>
-      {members.map((m, i) => (
-        <span key={m.user_id} className={`grid place-items-center rounded-full text-lg font-bold ${i === 0 ? "bg-brand-600 text-white" : "bg-gold text-ink -ml-6"}`} style={{ width: size(m), height: size(m) }}>{m.name[0]}</span>
-      ))}
-    </div>
+    <figure className="flex flex-col items-center gap-3" aria-label="Divisão das despesas compartilhadas do mês">
+      <div className="flex items-center" aria-hidden>
+        {members.map((m, i) => (
+          <span key={m.user_id} className={`grid place-items-center rounded-full text-2xl font-bold ring-1 ring-white/30 backdrop-blur-sm ${i === 0 ? "bg-brand-600/90 text-white" : "-ml-10 bg-gold/90 text-ink"}`} style={{ width: size(m), height: size(m) }}>{m.name[0]}</span>
+        ))}
+      </div>
+      <figcaption className="text-center text-xs text-white/70">{members.map((m) => `${m.name.split(" ")[0]} ${money(m.share)}`).join("  ·  ")}</figcaption>
+    </figure>
   );
 }
 
@@ -60,10 +63,12 @@ export default function DashboardPage() {
           const deficit = num(d.summary.budget_balance_estimate) < 0;
           return (
             <>
-              <section className="overflow-hidden rounded-3xl bg-brand p-6 text-white shadow-soft sm:p-8">
-                <div className="flex flex-wrap items-center justify-between gap-6">
+              <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#1f6d58] via-brand to-[#0e3128] p-6 text-white shadow-soft sm:p-9">
+                <span aria-hidden className="absolute -right-16 -top-20 h-72 w-72 rounded-full bg-white/[.05]" />
+                <span aria-hidden className="absolute -bottom-28 right-28 h-64 w-64 rounded-full bg-gold/[.12]" />
+                <div className="relative flex flex-wrap items-center justify-between gap-6">
                   <div className="max-w-md">
-                    <h1 className="text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">Olá, {names}! Vamos cuidar dos planos de vocês?</h1>
+                    <h1 className="text-2xl font-extrabold leading-tight tracking-tight sm:text-[34px]">Olá, {names}! Vamos cuidar dos planos de vocês?</h1>
                     <p className="mt-2 text-sm text-white/70">{scope === "couple" ? "Resumo do que é compartilhado entre vocês." : "Resumo dos seus lançamentos individuais."}</p>
                   </div>
                   {scope === "couple" && <SplitCircles members={d.division.members} />}
@@ -76,17 +81,17 @@ export default function DashboardPage() {
               )}
 
               <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Resumo financeiro">
+                <div className="col-span-2 rounded-[20px] bg-brand-50 p-5 ring-1 ring-brand/10 lg:row-span-1">
+                  <p className="text-xs font-medium text-ink-soft">Saldo orçamentário estimado</p>
+                  <p className={`amount mt-1 text-2xl font-bold ${deficit ? "text-danger" : "text-brand"}`}>{money(d.summary.budget_balance_estimate)}</p>
+                  <p className="mt-1 text-xs text-ink-soft">Estimativa a partir dos lançamentos. Não é saldo bancário.</p>
+                </div>
                 <Metric label="Receitas recebidas" value={d.summary.received} tone="ok" />
                 <Metric label="Receitas previstas" value={d.summary.expected} />
                 <Metric label="Despesas realizadas" value={d.summary.paid} />
                 <Metric label="Despesas pendentes" value={d.summary.pending} />
                 <Metric label="Separado para objetivos" value={d.summary.reserved_for_goals} />
                 <Metric label="Dívidas em aberto" value={d.summary.debt_open_total} />
-                <div className="card col-span-2 !p-4">
-                  <p className="text-xs font-medium text-ink-soft">Saldo orçamentário estimado</p>
-                  <p className={`amount mt-1 text-2xl font-bold ${deficit ? "text-danger" : "text-brand"}`}>{money(d.summary.budget_balance_estimate)}</p>
-                  <p className="mt-1 text-xs text-ink-soft">Estimativa a partir dos lançamentos. Não é saldo bancário.</p>
-                </div>
               </section>
 
               <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Cartões">

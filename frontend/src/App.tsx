@@ -2,7 +2,7 @@ import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { Loading } from "./components/ui";
 import { useAuth } from "./contexts/AuthContext";
 import AppLayout, { MorePage } from "./layouts/AppLayout";
-import { ForgotPage, InvitePage, LoginPage, RegisterPage, ResetPage } from "./pages/auth";
+import { ForgotPage, InviteCodePage, InvitePage, LoginPage, RegisterPage, ResetPage } from "./pages/auth";
 import Dashboard from "./pages/Dashboard";
 import { ExpensesPage, IncomesPage, MovementsPage, SettlementPage } from "./pages/Money";
 import { AssistantPage, CalendarPage, LearnPage, NotificationsPage, ReportsPage, ReviewPage, SettingsPage, SimulatorPage } from "./pages/More";
@@ -26,6 +26,7 @@ export default function App() {
       <Route path="/cadastro" element={<RegisterPage />} />
       <Route path="/recuperar-senha" element={<ForgotPage />} />
       <Route path="/redefinir-senha" element={<ResetPage />} />
+      <Route path="/convite" element={<InviteCodePage />} />
       <Route path="/convite/:token" element={<InvitePage />} />
       <Route element={<RequireAuth />}>
         <Route path="/boas-vindas" element={<Onboarding />} />

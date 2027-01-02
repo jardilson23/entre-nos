@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { ApiError, api, tokenStore } from "../services/api";
 import { toDecimal, validMoney, money, shiftMonth, joinNames } from "../utils/format";
+import { extractInviteToken } from "../utils/invite";
 import { DASH, ME, mockApi, renderApp } from "./helpers";
 
 describe("utilitários", () => {
@@ -45,7 +46,7 @@ describe("navegação e autenticação", () => {
   it("redireciona visitante sem login para a tela de entrar", async () => {
     mockApi({});
     renderApp("/despesas");
-    expect(await screen.findByRole("heading", { name: /que bom ver vocês/i })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /que bom ter você de volta/i })).toBeInTheDocument();
   });
   it("usuário logado sem espaço vai para o onboarding", async () => {
     tokenStore.set("t");
@@ -92,7 +93,6 @@ describe("cadastro", () => {
     await user.type(screen.getByLabelText("Nome completo"), "José Silva");
     await user.type(screen.getByLabelText("E-mail"), "invalido");
     await user.type(screen.getByLabelText("Senha"), "curta");
-    await user.type(screen.getByLabelText("Confirmar senha"), "outra");
     await user.click(screen.getByRole("button", { name: /criar conta/i }));
     expect(await screen.findByText("E-mail inválido.")).toBeInTheDocument();
     expect(screen.getByText("Use ao menos 8 caracteres.")).toBeInTheDocument();
@@ -110,7 +110,6 @@ describe("cadastro", () => {
     await user.type(screen.getByLabelText("Nome completo"), "José Silva");
     await user.type(screen.getByLabelText("E-mail"), "j@x.com");
     await user.type(screen.getByLabelText("Senha"), "senha1234");
-    await user.type(screen.getByLabelText("Confirmar senha"), "senha1234");
     await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: /criar conta/i }));
     expect(await screen.findByRole("heading", { name: /bem-vindos ao entre nós/i })).toBeInTheDocument();
@@ -194,7 +193,57 @@ describe("layout responsivo", () => {
     renderApp("/");
     await screen.findByText(/vamos cuidar/i);
     await user.click(screen.getByRole("button", { name: /^sair$/i }));
-    expect(await screen.findByRole("heading", { name: /que bom ver vocês/i })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /que bom ter você de volta/i })).toBeInTheDocument();
     expect(tokenStore.get()).toBeNull();
+  });
+});
+
+describe("telas de entrada (visual novo)", () => {
+  const TOKEN = "abcDEF123456_-ghiJKL7890mnoPQR";
+  it("extrai o código do convite de link completo, caminho ou código puro", () => {
+    expect(extractInviteToken(`https://entrenos-web.onrender.com/convite/${TOKEN}`)).toBe(TOKEN);
+    expect(extractInviteToken(`/convite/${TOKEN}?x=1`)).toBe(TOKEN);
+    expect(extractInviteToken(`  ${TOKEN}  `)).toBe(TOKEN);
+    expect(extractInviteToken("curto")).toBeNull();
+    expect(extractInviteToken("")).toBeNull();
+  });
+  it("botão do Google aparece no login e avisa que chega em breve", async () => {
+    const user = userEvent.setup();
+    mockApi({});
+    renderApp("/entrar");
+    await user.click(screen.getByRole("button", { name: /continuar com google/i }));
+    expect(await screen.findByText(/chega em breve/i)).toBeInTheDocument();
+  });
+  it("login tem atalhos para criar conta e para tenho um convite", () => {
+    mockApi({});
+    renderApp("/entrar");
+    expect(screen.getByRole("link", { name: /criar conta/i })).toHaveAttribute("href", "/cadastro");
+    expect(screen.getByRole("link", { name: /tenho um convite/i })).toHaveAttribute("href", "/convite");
+    expect(screen.getByRole("link", { name: /esqueci a senha/i })).toBeInTheDocument();
+  });
+  it("cadastro tem só nome, e-mail e senha e mostra a checagem da senha ao vivo", async () => {
+    const user = userEvent.setup();
+    mockApi({});
+    renderApp("/cadastro");
+    expect(screen.queryByLabelText(/confirmar senha/i)).toBeNull();
+    const rule = screen.getByText(/8 ou mais caracteres/i);
+    expect(rule).toHaveAttribute("data-ok", "false");
+    await user.type(screen.getByLabelText("Senha"), "abc");
+    expect(rule).toHaveAttribute("data-ok", "false");
+    await user.type(screen.getByLabelText("Senha"), "defg123");
+    expect(rule).toHaveAttribute("data-ok", "true");
+  });
+  it("tenho um convite: cola o link, valida e abre o convite", async () => {
+    const user = userEvent.setup();
+    mockApi({ [`GET /invitations/${TOKEN}`]: { couple_name: "Nosso espaço", inviter_name: "José" } });
+    renderApp("/convite");
+    await user.type(screen.getByLabelText("Link ou código do convite"), "texto qualquer");
+    await user.click(screen.getByRole("button", { name: /continuar/i }));
+    expect(await screen.findByText(/não parece um link de convite/i)).toBeInTheDocument();
+    await user.clear(screen.getByLabelText("Link ou código do convite"));
+    await user.type(screen.getByLabelText("Link ou código do convite"), `https://x.onrender.com/convite/${TOKEN}`);
+    await user.click(screen.getByRole("button", { name: /continuar/i }));
+    expect(await screen.findByRole("heading", { name: /você foi convidado/i })).toBeInTheDocument();
+    expect(await screen.findByText("Nosso espaço")).toBeInTheDocument();
   });
 });
